@@ -1,16 +1,40 @@
-# Phosphor Scan: Test plan
+# Phosphor Scan: Tests
 
-Planned. Fill in the real checklist as features land.
+## By machine, on every push
 
-## Every release
+Unit tests, linting, and `--selftest` with networking removed, on Rocky 10. The RPM build runs the unit tests and the self-test again.
 
-1. Clean containers: Rocky 10.3 (reference), Fedora (current), Debian stable, Arch.
-2. `phosphor-scan --selftest` passes in each, including under `unshare -rn`.
-3. Each package installs and launches: RPM, .deb, Arch, AppImage, Flatpak, tarball build.
-4. On Petra for real: the v0.1 scope, item by item, with results written here.
+## 0.1.0, by hand (2026-12-29)
 
-## Safety checks
+In Rocky 10.3 containers, with the installed RPM. **No real scanner or printer was used.** What stood in for them:
 
-- Every change the app makes appears in the journal, and undo works where promised.
-- With the bus on, a model can only propose; nothing changes without approval.
-- Fence: Scan writes only into the chosen destination folders. Filing is always proposed.
+- SANE's own test driver
+- A pretend eSCL scanner, reached through the real sane-airscan driver
+- CUPS's `ippeveprinter`, announced through Avahi and added to a real CUPS server
+
+| Tried | Result |
+|---|---|
+| Install on a clean Rocky 10 with BaseOS and AppStream only, self-test, remove | works |
+| Find the scanner, scan from the glass, scan three pages from the feeder | works |
+| Scanner by address | works |
+| Turn, crop, move, remove and undo; the saved PDF drawn and compared with the window | the same |
+| Searchable text in the PDF | there on every page |
+| A second save with the same name | gets "(2)" |
+| Stop during a feeder scan | stops, finished pages stay |
+| Scanner goes away before the scan | says so, nothing lost |
+| App killed with unsaved pages, started again | pages are back |
+| Photos without a scanner | works |
+| Printer found, added after a real polkit password, test page sent, removed | works |
+| Wrong password | nothing changed, and says so |
+| Ink level | shown; the level itself was made up, because the pretend printer has none |
+| Window 420 pixels wide | usable |
+
+## Not tested yet
+
+- [ ] Any real scanner: USB, network, feeder, both sides
+- [ ] Any real printer: finding it, printing, ink, paper jams
+- [ ] ipp-usb with a real USB printer or scanner
+- [ ] The firewall command on a PC with the firewall on
+- [ ] GNOME's own password window, Wayland, dragging pages and dropping files with a real mouse
+- [ ] Reading languages other than English
+- [ ] Long jobs, over 50 pages
