@@ -6,7 +6,7 @@ Unit tests, linting, and `--selftest` with networking removed, on Rocky 10. The 
 
 ## 0.1.0, by hand (2026-12-29)
 
-In Rocky 10.3 containers, with the installed RPM. **No real scanner or printer was used.** What stood in for them:
+Run by Claude in Rocky 10.3 containers, partly with development builds and then with the installed RPM. Nobody has tried it on a real PC yet. **No real scanner or printer was used.** What stood in for them:
 
 - SANE's own test driver
 - A pretend eSCL scanner, reached through the real sane-airscan driver
