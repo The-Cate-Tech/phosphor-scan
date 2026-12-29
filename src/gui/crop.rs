@@ -179,7 +179,8 @@ mod tests {
         assert_eq!(drag(p, MOVE, 9.0, -9.0), [0.5, 0.0, 0.5, 0.5]);
         let [x, y, w, h] = drag(p, LEFT | TOP, 5.0, -5.0);
         assert!(x < 0.7 && w >= LEAST - 1e-9 && y == 0.0 && (h - 0.7).abs() < 1e-9);
-        assert_eq!(drag(p, RIGHT, 5.0, 0.0), [0.2, 0.2, 0.8, 0.5]);
+        let wide = drag(p, RIGHT, 5.0, 0.0);
+        assert!(wide.iter().zip([0.2, 0.2, 0.8, 0.5]).all(|(a, b)| (a - b).abs() < 1e-9), "{wide:?}");
         let r = (100.0, 100.0, 300.0, 300.0);
         assert_eq!([grip(101.0, 99.0, r), grip(300.0, 200.0, r), grip(200.0, 200.0, r), grip(10.0, 200.0, r)], [LEFT | TOP, RIGHT, MOVE, 0]);
         assert_eq!(place((200.0, 100.0), (50.0, 50.0)), (50.0, 0.0, 100.0, 100.0));
