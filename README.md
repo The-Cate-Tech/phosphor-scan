@@ -1,71 +1,74 @@
 # Phosphor Scan
 
-Scanner and printer in one: set up a printer, scan to a searchable PDF, and have the scan named and filed for you.
+<img src="data/icons/hicolor/128x128/apps/io.github.the_cate_tech.PhosphorScan.png" align="right" alt="">
 
-> **Status: planning.** No code yet. This repo holds the goals, decisions and plans so the idea is fully written down before development starts. Part of the [Phosphor suite](https://github.com/The-Cate-Tech/phosphor-suite) by Cate-Tech.
+**Paper in, searchable PDF out.** Scan reads the text on your own PC and suggests a name from the date and heading on the page, like `Receipt 2026-12-19 Maple Street Hardware.pdf`. It also adds printers that work without a driver.
 
-## End goal
+For Rocky and RHEL 10. Part of the [Phosphor suite](https://github.com/The-Cate-Tech/phosphor-suite) by Dennis Godowsky, a.k.a. Cate-Tech.
 
-Plug in a printer or scanner, or use your phone, and get a searchable, sensibly named PDF filed in the right folder, with no vendor drivers where the device doesn't need them.
+![Saving a receipt with the suggested name](docs/screenshots/save.png)
 
-## What it will do
+## Install
 
-- Name and file: after OCR, Scan proposes a name and a folder ("Receipt 2026-12-19 Home Depot.pdf" → Documents/Receipts/2026). One click accepts, or you edit.
-- Phone as scanner: Phosphor Link's camera sends pages to Scan over Tailscale. It straightens, crops, OCRs and files them like a flatbed scan. Most people have no scanner, but they have a phone.
-- Driverless first: most modern printers and scanners speak IPP Everywhere / eSCL, so no vendor drivers are needed. Scan says so ("your printer works without drivers") and avoids vendor blobs when it can.
-- Printer health: ink/toner levels, the queue, and "why won't it print" checks (handed off to Doctor's rules).
+Add the Phosphor repository once. After that, Scan installs and updates like everything else:
 
-## First release (v0.1)
+```bash
+sudo dnf install https://the-cate-tech.github.io/phosphor-packages/phosphor-repo.rpm
+sudo dnf install phosphor-scan
+```
 
-- Find scanners (SANE, eSCL) and printers (CUPS, IPP Everywhere). Add a printer in two clicks.
-- Scan pages, reorder, rotate and crop. Save as PDF with an OCR text layer (OCRmyPDF/Tesseract), or as PNG/JPG.
-- Rule-based naming: date found in the text, plus the first strong heading. Saved to a chosen folder.
+Everything it needs is in Rocky's own BaseOS and AppStream.
 
-See [ROADMAP.md](ROADMAP.md) for what comes after.
+## What it does
 
-## How it fits the suite
+- **Scans** from the glass or a paper feeder, one or both sides. USB and network scanners, most without a driver.
+- **Takes photos too.** No scanner? Add JPG or PNG pictures of your papers.
+- **Turns, crops, reorders and removes** pages. The scan itself is never changed until you save.
+- **Saves** as searchable PDF, plain PDF, JPG or PNG. Never over a file that's there.
+- **Keeps unsaved pages** if the app or the PC stops.
+- **Adds driverless printers** in two clicks, after showing the exact command. Shows what a printer reports about paper, ink and jams, and prints a test page.
 
-Group: **Everyday utilities**.
+## In the terminal
 
-- Fi (filing proposals)
-- Phosphor Link (phone camera)
-- Doctor (printer rules)
-- Read (signing scanned forms)
-- Doc Doc (receipts to a sheet)
+```bash
+phosphor-scan devices
+phosphor-scan scan --feeder --folder ~/Documents
+phosphor-scan ocr photo1.jpg photo2.jpg
+phosphor-scan printers --find
+```
 
-Every Phosphor app follows the same rules: zero telemetry, works fully without AI, a local model may only propose and a person approves, GPL-3.0-or-later, RHEL/Rocky 10+ first.
+`phosphor-scan --help` and `man phosphor-scan` list everything.
 
-## Where things will live
+## If a device isn't found
 
-| What | Where |
-|---|---|
-| Settings | `~/.config/phosphor-scan/` |
-| App data and the change journal | `~/.local/share/phosphor-scan/journal.jsonl` |
-| Cache (safe to delete) | `~/.cache/phosphor-scan/` |
-| Phosphor bus socket (off by default) | `$XDG_RUNTIME_DIR/phosphor-scan.sock` (mode 0600) |
-| Filing rules | `~/.config/phosphor-scan/filing.toml` |
+- **The firewall.** On Rocky and RHEL it can hide devices on your network. This lets them answer:
 
-## Identity
+  ```bash
+  sudo firewall-cmd --permanent --add-service=mdns && sudo firewall-cmd --reload
+  ```
 
-- Command: `phosphor-scan`
-- App ID: `io.github.the_cate_tech.PhosphorScan`
-- Repo: `The-Cate-Tech/phosphor-scan`
+- **It doesn't announce itself.** Use "Enter an address" with the number from the device's own network menu.
+- **It needs a maker's driver.** Scan uses the drivers that come with SANE. For an older printer, use GNOME's own printer settings.
 
-## Docs
+## What it doesn't do yet
 
-| File | What's in it |
-|---|---|
-| [ROADMAP.md](ROADMAP.md) | v0.1 scope, what comes later, milestones |
-| [DECISIONS.md](DECISIONS.md) | Every decision so far, numbered, with the reason |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Stack, parts, paths, how Phosphor connects |
-| [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md) | What must be decided before code |
-| [LICENSING.md](LICENSING.md) | Licence, every dependency and how it's used |
-| [PRIVACY.md](PRIVACY.md) | Exactly what touches the network, and what never does |
-| [TESTING.md](TESTING.md) | The manual and CI test plan |
-| [docs/HANDOFF.md](docs/HANDOFF.md) | The original planning brief, kept as written |
-| [docs/ICON.md](docs/ICON.md) | Icon spec |
-| [CHANGELOG.md](CHANGELOG.md), [TRADEMARKS.md](TRADEMARKS.md) | History, name and icon rules |
+Straighten crooked pages, turn upside-down pages by itself, use the phone as a scanner, or pull totals out of receipts. See [ROADMAP.md](ROADMAP.md). It hasn't been tried on many real devices yet; [TESTING.md](TESTING.md) says exactly what was tested and how. If yours doesn't work, please [open an issue](https://github.com/The-Cate-Tech/phosphor-scan/issues) with the output of `phosphor-scan devices`.
 
-## Licence
+## Privacy
 
-GPL-3.0-or-later. Copyright (C) 2026 Dennis Walter Godowsky. See [LICENSE](LICENSE) and [LICENSING.md](LICENSING.md).
+Looking for devices asks your local network, and only after you say so. Nothing goes to the internet, except asking the Phosphor repository for updates when you click the version number. No account, no telemetry. [PRIVACY.md](PRIVACY.md) has the details.
+
+## Build it
+
+```bash
+sudo dnf config-manager --set-enabled crb
+sudo dnf install rust cargo gcc make gtk4-devel libadwaita-devel
+make
+sudo make install
+```
+
+## More
+
+[DECISIONS.md](DECISIONS.md) · [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md) · [TESTING.md](TESTING.md) · [LICENSING.md](LICENSING.md) · [CHANGELOG.md](CHANGELOG.md) · [TRADEMARKS.md](TRADEMARKS.md)
+
+GPL-3.0-or-later. Copyright (C) 2026 Dennis Walter Godowsky.

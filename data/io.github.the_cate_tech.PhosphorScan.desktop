@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Phosphor Scan
+GenericName=Scanner and Printer
+Comment=Scan paper to searchable PDFs, and set up printers
+Exec=phosphor-scan %F
+Icon=io.github.the_cate_tech.PhosphorScan
+Terminal=false
+Categories=Graphics;Scanning;
+MimeType=image/jpeg;image/png;
+Keywords=scan;scanner;printer;print;OCR;PDF;document;paper;receipt;photo;copy;
+StartupNotify=true
+StartupWMClass=io.github.the_cate_tech.PhosphorScan

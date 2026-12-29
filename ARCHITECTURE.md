@@ -1,44 +1,26 @@
 # Phosphor Scan: Architecture
 
-Planned design. Nothing here is built yet; update this file as code lands.
+Rust. One program with a window and terminal commands on the same engine, and one small helper that runs as root.
 
-## Stack
+| File | Does |
+|---|---|
+| `src/sane.rs` | Finds scanners, reads what they can do, scans. Runs `scanimage` |
+| `src/pages.rs` | The pages on the desk, their turns and crops, and drawing them |
+| `src/ocr.rs` | Runs `tesseract` for the searchable PDF and the lines of text |
+| `src/naming.rs` | Kind, date and heading to a file name. Rules only, no AI |
+| `src/pdf.rs` | Writes a PDF that only holds pictures |
+| `src/save.rs` | Puts finished files in place, never over another |
+| `src/printers.rs` | Runs `lpstat`, `ippfind`, `ipptool`, `avahi-resolve`, `lp` |
+| `src/run.rs` | Runs programs without a shell, with a time limit, and stops them |
+| `src/selftest.rs` | `--selftest`, with SANE's pretend scanner and a sample page |
+| `src/main.rs` | The terminal commands |
+| `src/gui/` | The window (GTK 4, libadwaita) |
+| `src/bin/helper.rs` | Root: add one driverless printer, or remove one |
 
-Rust + GTK4/libadwaita.
-
-## Parts
-
-- **Window** (`phosphor-scan`): GTK4/libadwaita in the Phosphor Modern look.
-- **CLI** (`phosphor-scan <command>`): plain text on the same engine. `--selftest`, `--tool-schema`, `--version` always exist.
-- **Engine**: the deterministic core. Everything the app knows comes from here, never from a model.
-- **Bus** (off by default): JSON lines over `$XDG_RUNTIME_DIR/phosphor-scan.sock`. `phosphor-scan --tool-schema` prints OpenAI-style function definitions so Phosphor or any local model runner can find the tools.
-
-## Where things will live
+## Where things live
 
 | What | Where |
 |---|---|
-| Settings | `~/.config/phosphor-scan/` |
-| App data and the change journal | `~/.local/share/phosphor-scan/journal.jsonl` |
-| Cache (safe to delete) | `~/.cache/phosphor-scan/` |
-| Phosphor bus socket (off by default) | `$XDG_RUNTIME_DIR/phosphor-scan.sock` (mode 0600) |
-| Filing rules | `~/.config/phosphor-scan/filing.toml` |
-
-## Phosphor and local models
-
-- A small vision or text GGUF proposes the name, folder and document type, and extracts receipt fields. All of it is labelled and needs one click to confirm. Totals extracted by the model are shown next to the OCR text they came from, so the user can verify.
-- Bus tools: `devices`, `scan`, `ocr`, `propose_filing`. Chain: "scan this and file it under taxes" → Scan → Fi proposal.
-- Fence: Scan writes only into the chosen destination folders. Filing is always proposed.
-
-Planned bus tools: `devices`, `scan`, `ocr`, `propose_filing`.
-
-**Fence:** Scan writes only into the chosen destination folders. Filing is always proposed.
-
-The model transport is a loopback llama-server or a running Phosphor, both off by default. Models are user-loaded GGUFs and never bundled.
-
-## Suite connections
-
-- Fi (filing proposals)
-- Phosphor Link (phone camera)
-- Doctor (printer rules)
-- Read (signing scanned forms)
-- Doc Doc (receipts to a sheet)
+| Settings | `~/.config/phosphor-scan/settings.json` |
+| Pages that aren't saved yet | `~/.local/state/phosphor-scan/pages/` (only for you) |
+| Your scans | the folder you choose |

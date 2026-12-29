@@ -1,5 +1,7 @@
 > Kept as written when the repo was created. Later changes go in DECISIONS.md, not here.
 
+> The original plan of 2026-12-20, kept as written. [DECISIONS.md](../DECISIONS.md) and [ROADMAP.md](../ROADMAP.md) are what counts now.
+
 # Phosphor Scan — Handoff
 
 Scanner and printer in one: set up a printer, scan to a searchable PDF, and have the scan named and filed for you.

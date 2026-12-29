@@ -1,0 +1,65 @@
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH PHOSPHOR-SCAN 1 "December 2026" "Phosphor Scan 0.1.0"
+.SH NAME
+phosphor-scan \- scan paper to searchable PDFs, and set up printers
+.SH SYNOPSIS
+.B phosphor-scan
+[\fIFILE\fR...]
+.br
+.B phosphor-scan
+\fIcommand\fR [\fIoptions\fR]
+.SH DESCRIPTION
+Without a command it opens the window, with the pictures you name as pages.
+Text is read on this PC. Existing files are never replaced: a second one gets "(2)".
+.SH COMMANDS
+.TP
+.B devices
+List scanners on USB and on the local network.
+.TP
+\fBscan\fR [\fIoptions\fR]
+Scan and save. Prints the name of each file it wrote.
+.TP
+\fBocr\fR [\fIoptions\fR] \fIFILE\fR...
+Turn JPG and PNG pictures into one searchable PDF.
+.TP
+\fBprinters\fR [\fB\-\-find\fR]
+Printers on this PC and how they are doing. \fB\-\-find\fR also looks for new driverless
+ones and prints the command that adds each.
+.TP
+\fB\-\-selftest\fR, \fB\-\-version\fR, \fB\-\-help\fR
+.SH OPTIONS
+.TP
+\fB\-d\fR, \fB\-\-device\fR \fIID\fR
+Which scanner. The first one found if left out.
+.TP
+\fB\-\-address\fR \fIHOST\fR
+A driverless scanner at this address.
+.TP
+\fB\-\-feeder\fR, \fB\-\-both\-sides\fR
+Take every page from the paper feeder; with the second, both sides.
+.TP
+\fB\-\-dpi\fR \fIN\fR
+Default 300. The nearest that the scanner has is used.
+.TP
+\fB\-\-color\fR color|gray|black
+.TP
+\fB\-\-paper\fR letter|legal|a4|a5|photo|card|whole
+.TP
+\fB\-f\fR, \fB\-\-format\fR pdf|pdf\-pictures|jpg|png
+.TP
+\fB\-l\fR, \fB\-\-language\fR \fICODE\fR
+Language on the paper, such as eng, spa, or eng+spa. Languages come from the
+tesseract\-langpack packages.
+.TP
+\fB\-n\fR, \fB\-\-name\fR \fINAME\fR
+Otherwise made from the date and heading on the page.
+.TP
+\fB\-o\fR, \fB\-\-folder\fR \fIFOLDER\fR
+.SH FILES
+.TP
+.I ~/.local/state/phosphor\-scan/pages/
+Pages that aren't saved yet. Emptied when you save or throw them away.
+.TP
+.I ~/.config/phosphor\-scan/settings.json
+.SH AUTHOR
+Dennis Walter Godowsky, a.k.a. Cate-Tech. GPL-3.0-or-later.

@@ -118,6 +118,17 @@ impl Desk {
     }
 }
 
+/// Pages of a terminal scan that was stopped with Ctrl+C don't stay on the disk.
+pub fn sweep_terminals(beside: &Path) {
+    for e in beside.parent().and_then(|d| std::fs::read_dir(d).ok()).into_iter().flatten().flatten() {
+        let n = e.file_name().to_string_lossy().into_owned();
+        let pid = n.strip_prefix("terminal-").and_then(|p| p.parse::<i32>().ok()).filter(|p| *p > 0);
+        if pid.is_some_and(|p| !Path::new(&format!("/proc/{p}")).exists()) {
+            let _ = std::fs::remove_dir_all(e.path());
+        }
+    }
+}
+
 /// A photo has no real size, so call it one sheet of paper: 11 inches on the long side.
 fn guess(w: u32, h: u32) -> f64 {
     (f64::from(w.max(h)) / 11.0).clamp(30.0, 2400.0)
@@ -135,7 +146,9 @@ fn facts(p: &Path) -> Result<(u32, u32, bool), String> {
 pub fn import(from: &Path, dir: &Path) -> Result<PathBuf, String> {
     let name = from.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let bad = |e: String| format!("{name} can't be added: {e}");
-    let r = ImageReader::open(from).and_then(ImageReader::with_guessed_format).map_err(|e| bad(e.to_string()))?;
+    let r = ImageReader::open(from)
+        .and_then(ImageReader::with_guessed_format)
+        .map_err(|e| bad(if e.kind() == std::io::ErrorKind::NotFound { "it isn't there".into() } else { e.to_string() }))?;
     if r.format().is_none() {
         return Err(bad("only JPG and PNG pictures work here. Phosphor Convert can turn others into those".into()));
     }
@@ -291,6 +304,18 @@ pub mod tests {
         k.note();
         assert!(Desk::open(d.join("pages")).unwrap().pages.is_empty());
         assert_eq!(std::fs::read_dir(&k.dir).unwrap().count(), 1, "the pictures are gone too");
+        std::fs::remove_dir_all(d).unwrap();
+    }
+
+    #[test]
+    fn a_stopped_terminal_scan_is_cleaned_up() {
+        let d = folder("term");
+        let mine = d.join(format!("terminal-{}", std::process::id()));
+        for f in [&d.join("terminal-999999999"), &mine, &d.join("terminal-x"), &d.join("pages")] {
+            std::fs::create_dir(f).unwrap();
+        }
+        sweep_terminals(&d.join("pages"));
+        assert!(!d.join("terminal-999999999").exists() && mine.exists() && d.join("terminal-x").exists());
         std::fs::remove_dir_all(d).unwrap();
     }
 

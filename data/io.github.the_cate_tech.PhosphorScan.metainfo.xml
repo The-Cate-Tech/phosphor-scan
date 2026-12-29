@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.the_cate_tech.PhosphorScan</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Phosphor Scan</name>
+  <summary>Turn paper into searchable PDFs</summary>
+  <developer id="io.github.the_cate_tech">
+    <name>Dennis Godowsky (Cate-Tech)</name>
+  </developer>
+  <description>
+    <p>
+      Put the paper in, get a PDF you can search. Scan reads the text on your own PC and
+      suggests a name from the date and the heading on the page, like
+      "Receipt 2026-12-19 Maple Street Hardware". You decide what it's called and where it goes.
+    </p>
+    <ul>
+      <li>Finds scanners on USB and on your network, most of them without a driver</li>
+      <li>Scans from the glass or takes a whole stack from the paper feeder, one or both sides</li>
+      <li>Turn, crop, reorder and remove pages, and take a removal back</li>
+      <li>No scanner? Photos of your papers work the same way</li>
+      <li>Saves as searchable PDF, plain PDF, JPG or PNG, and never over an existing file</li>
+      <li>Keeps unsaved pages if the PC or the app stops</li>
+      <li>Adds driverless printers in two clicks, and shows paper and ink trouble where the printer reports it</li>
+      <li>Works in the terminal too: phosphor-scan scan</li>
+    </ul>
+    <p>
+      Looking for devices asks your local network, and only after you say so. Nothing goes to
+      the internet. No account, no telemetry.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.the_cate_tech.PhosphorScan.desktop</launchable>
+  <provides>
+    <binary>phosphor-scan</binary>
+  </provides>
+  <url type="homepage">https://github.com/The-Cate-Tech/phosphor-scan</url>
+  <url type="bugtracker">https://github.com/The-Cate-Tech/phosphor-scan/issues</url>
+  <url type="vcs-browser">https://github.com/The-Cate-Tech/phosphor-scan</url>
+  <content_rating type="oars-1.1"/>
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+    <control>touch</control>
+  </supports>
+  <screenshots>
+    <screenshot type="default">
+      <caption>The name comes from the date and heading on the page</caption>
+      <image type="source" width="1080" height="760">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-scan/main/docs/screenshots/save.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Turn, crop and reorder pages before saving</caption>
+      <image type="source" width="1080" height="760">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-scan/main/docs/screenshots/pages.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Printers that work without a driver, added in two clicks</caption>
+      <image type="source" width="1080" height="760">https://raw.githubusercontent.com/The-Cate-Tech/phosphor-scan/main/docs/screenshots/printers.png</image>
+    </screenshot>
+  </screenshots>
+  <branding>
+    <color type="primary" scheme_preference="light">#8ff0b5</color>
+    <color type="primary" scheme_preference="dark">#17613c</color>
+  </branding>
+  <releases>
+    <release version="0.1.0" date="2026-12-29">
+      <description>
+        <p>First release: scan from the glass or a paper feeder, or start from photos; turn, crop and reorder; searchable PDFs with a suggested name; driverless printers in two clicks; and the same in the terminal.</p>
+      </description>
+    </release>
+  </releases>
+</component>

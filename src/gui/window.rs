@@ -6,7 +6,7 @@ use super::{dialogs, keep, printers, size, text, with_window, work};
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use phosphor_scan::ocr::Reading;
-use phosphor_scan::pages::{import, preview, Desk, Page};
+use phosphor_scan::pages::{import, preview, sweep_terminals, Desk, Page};
 use phosphor_scan::run::Stop;
 use phosphor_scan::sane::{self, Can, Color, Device, Feed, Job, News};
 use phosphor_scan::settings::{pages_dir, Settings};
@@ -26,6 +26,8 @@ pub struct Window {
     pub reading: RefCell<Option<(u64, String, Reading)>>,
     chosen: Cell<Option<u64>>,
     busy: Cell<bool>,
+    /// Searching for scanners locks the scanner settings, not the pages.
+    looking: Cell<bool>,
     stop: RefCell<Stop>,
     devices: RefCell<Vec<Device>>,
     can: RefCell<Can>,
@@ -111,6 +113,7 @@ impl Window {
     pub fn new(app: &adw::Application) -> Result<Rc<Window>, String> {
         let settings = Settings::load();
         let desk = Desk::open(pages_dir())?;
+        sweep_terminals(&pages_dir());
         let themer = Themer::install();
         themer.apply(&settings.look);
 
@@ -296,8 +299,7 @@ impl Window {
         narrow.add_setter(&split, "collapsed", Some(&true.to_value()));
         narrow.add_setter(&toggle, "visible", Some(&true.to_value()));
         narrow.add_setter(&bar, "reveal", Some(&true.to_value()));
-        narrow.add_setter(&header, "title-widget", Some(&adw::WindowTitle::new("Phosphor Scan", "").to_value()));
-        win.add_breakpoint(narrow);
+        narrow.add_setter(&header, "show-title", Some(&false.to_value()));
 
         let w = Rc::new(Window {
             app: app.clone(),
@@ -309,6 +311,7 @@ impl Window {
             reading: RefCell::default(),
             chosen: Cell::new(None),
             busy: Cell::new(false),
+            looking: Cell::new(false),
             stop: RefCell::default(),
             devices: RefCell::default(),
             can: RefCell::default(),
@@ -339,6 +342,17 @@ impl Window {
             printers,
             actions: RefCell::default(),
         });
+        // Narrow and nothing to show yet: start with the scanner, not an empty page.
+        let x = Rc::downgrade(&w);
+        narrow.connect_apply(move |_| {
+            let x = x.clone();
+            glib::idle_add_local_once(move || {
+                if let Some(w) = x.upgrade().filter(|w| w.desk.borrow().pages.is_empty()) {
+                    w.split.set_show_sidebar(true);
+                }
+            });
+        });
+        w.win.add_breakpoint(narrow);
         w.wire();
         w.printers.wire(&w);
         w.fill_options();
@@ -488,16 +502,19 @@ impl Window {
     pub fn set_busy(&self, on: bool) {
         self.busy.set(on);
         self.actions.borrow().iter().for_each(|a| a.set_enabled(!on));
-        self.scanner.set_sensitive(!on);
         self.ready();
     }
 
     fn ready(&self) {
         // The action knows "busy"; the button also needs a scanner that answered.
-        self.actions.borrow()[0].set_enabled(!self.busy.get() && self.device().is_some() && !self.can.borrow().colors.is_empty());
+        let free = !self.busy.get() && !self.looking.get();
+        self.actions.borrow()[0].set_enabled(free && self.device().is_some() && !self.can.borrow().colors.is_empty());
+        self.actions.borrow()[1].set_enabled(free);
+        self.scanner.set_sensitive(free);
     }
 
     pub fn unstick(&self) {
+        self.looking.set(false);
         self.progress.set_visible(false);
         self.stop_button.set_visible(false);
         self.scan_button.set_visible(true);
@@ -512,7 +529,8 @@ impl Window {
     }
 
     fn look_for_scanners(self: &Rc<Self>) {
-        self.set_busy(true);
+        self.looking.set(true);
+        self.ready();
         self.firewall.set_visible(false);
         self.note.set_label("Looking for scanners\u{2026}");
         let addresses = self.settings.borrow().addresses.clone();
@@ -530,7 +548,7 @@ impl Window {
                 found
             },
             move |r| {
-                w.set_busy(false);
+                w.looking.set(false);
                 w.show_scanners(r);
             },
         );
@@ -710,6 +728,7 @@ impl Window {
                         match r {
                             Ok(id) => {
                                 w.chosen.set(Some(id));
+                                w.show_scan();
                                 w.refresh();
                             }
                             Err(e) => w.say(&e),
@@ -746,6 +765,7 @@ impl Window {
         self.after_saving();
         self.set_busy(true);
         self.middle.set_visible_child_name("pages");
+        self.show_scan();
         let dir = self.desk.borrow().dir.clone();
         let w = self.clone();
         work(

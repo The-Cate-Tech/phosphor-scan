@@ -4,22 +4,29 @@
 
 GPL-3.0-or-later. Copyright (C) 2026 Dennis Walter Godowsky. The names "Phosphor" and "Phosphor Scan" and the icon are trademarks; see [TRADEMARKS.md](TRADEMARKS.md).
 
-## Rules every Phosphor app follows
+## Called as separate programs, from the system's own packages
 
-- Third-party tools are called as separate programs where possible, never linked unless their licence is compatible and recorded here.
-- GPL-2.0-only tools are only ever called as separate programs.
-- Nothing proprietary is bundled or redistributed. Where a proprietary component is needed, the app points to the vendor or distro source and shows its licence before install.
-- Model weights are never bundled; users load their own.
+Licences as given by Rocky 10's packages, checked 2026-12-29.
 
-## Dependencies and notes (from planning; verify each before use)
+| Program | Licence |
+|---|---|
+| SANE (`scanimage` and its drivers) | GPL-2.0-or-later with the SANE exception, some parts GPL-2.0-only, LGPL, MIT, IJG |
+| sane-airscan | GPL-2.0-or-later with the SANE exception, MIT |
+| Tesseract and its English data | Apache-2.0 |
+| CUPS (`lp`, `lpstat`, `lpadmin`, `ippfind`, `ipptool`) | Apache-2.0 with the LLVM exception, BSD, Zlib |
+| Avahi (`avahi-resolve`) | LGPL-2.1-or-later and others |
+| ipp-usb (recommended) | BSD-2-Clause |
 
-- SANE backends: GPL-2.0-or-later, with a linking exception. Talk to SANE through libsane, or call `scanimage` as a separate program, and record which.
-- CUPS: Apache-2.0.
-- Tesseract: Apache-2.0. OCRmyPDF: MPL-2.0 (call it as a separate program).
-- Tesseract language data: Apache-2.0.
+None of these are linked or carried in the package. The makers' scanner drivers are the open ones in SANE; nothing proprietary is used.
 
-## To verify before code
+## Linked
 
-- [ ] Every item above checked against its current upstream licence file, with the date checked.
-- [ ] Every Rust crate or Python package added gets a row here: name, licence, how it's used.
-- [ ] Bundled fonts: Inter (OFL) and any others, with their licence files.
+GTK 4 and libadwaita, LGPL-2.1-or-later, dynamically.
+
+## Compiled in
+
+The Rust crates in [THIRD-PARTY.md](THIRD-PARTY.md), all under licences that fit GPL-3.0-or-later. `build-aux/gen-third-party.sh` makes the list and stops at a licence nobody has looked at.
+
+## In the icon and the pictures
+
+Letter outlines from Inter, OFL-1.1. The papers in the screenshots and the self-test are made up.

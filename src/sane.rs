@@ -49,7 +49,10 @@ pub struct Job {
     pub size: Option<(f64, f64)>,
 }
 
-pub const PAPERS: [(&str, &str, Option<(f64, f64)>); 7] = [
+/// Our word for it, what people see, and millimetres.
+pub type Paper = (&'static str, &'static str, Option<(f64, f64)>);
+
+pub const PAPERS: [Paper; 7] = [
     ("whole", "Everything it can see", None),
     ("letter", "Letter", Some((215.9, 279.4))),
     ("legal", "Legal", Some((215.9, 355.6))),

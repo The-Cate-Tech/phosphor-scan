@@ -5,7 +5,7 @@
 mod gui;
 
 use phosphor_scan::naming::{month_first, suggest, Day};
-use phosphor_scan::pages::{import, Desk};
+use phosphor_scan::pages::{import, sweep_terminals, Desk};
 use phosphor_scan::run::Stop;
 use phosphor_scan::sane::{self, Color, Feed, Job, News};
 use phosphor_scan::settings::{pages_dir, Settings};
@@ -175,6 +175,7 @@ fn nothing_found() -> String {
 struct Bench(Desk);
 impl Bench {
     fn new() -> Result<Bench, String> {
+        sweep_terminals(&pages_dir());
         let d = pages_dir().with_file_name(format!("terminal-{}", std::process::id()));
         Desk::open(d).map(Bench)
     }

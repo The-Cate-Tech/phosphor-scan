@@ -45,3 +45,63 @@ Rust + GTK4/libadwaita.
 ### D11. A command-line front end
 
 `phosphor-scan` has a plain-text CLI on the same engine as the window, for scripting, SSH and headless use.
+
+### D12. Scanners through `scanimage`, a separate program (2026-12-29)
+
+SANE's makers' drivers are old C code of mixed quality. Called as a program, a driver that crashes or hangs can be stopped without losing the pages in the window. It also keeps SANE's licences at arm's length.
+
+### D13. Tesseract makes the searchable PDF itself; no OCRmyPDF
+
+OCRmyPDF isn't in Rocky 10's own sources. Tesseract is in AppStream and writes the text layer itself, with JPG pages put in unchanged. So every requirement is in BaseOS or AppStream.
+
+### D14. Phone as scanner waits for 0.2 (Dennis, 2026-12-29)
+
+It needs changes in Phosphor Link, which would hold up the first release.
+
+### D15. Receipts to a table: CSV, in 0.2 (Dennis, 2026-12-29)
+
+Any spreadsheet program opens CSV. Reading totals reliably needs its own testing.
+
+### D16. RPM only for now
+
+Replaces D5 for 0.1. The Phosphor repository is what "released" means. The other packages come when there's demand.
+
+### D17. The paper feeder is in 0.1
+
+It was planned for later, but scanning a stack is why many people own a feeder, and `scanimage` does the work. Both sides is offered when the scanner says it can.
+
+### D18. Photos count as pages
+
+Most people have no scanner. Adding JPG and PNG files makes the app useful without one.
+
+### D19. Turning and cropping are notes beside the scan
+
+The scanned picture is never rewritten, so every edit can be taken back and nothing loses quality twice.
+
+### D20. Unsaved pages survive a crash, saved ones are deleted
+
+They're kept in `~/.local/state/phosphor-scan/pages`, readable only by the owner. After saving, the next scan starts a new document.
+
+### D21. Looking for devices waits for a click
+
+It asks the local network, so D3 applies: a notice first. After the first time, Scan looks when it starts.
+
+### D22. Printers: driverless only, through our own small helper
+
+The helper runs `lpadmin` with `-m everywhere` and nothing else, one permission for adding and one for removing, with a password each time. Printers that need a maker's driver are left to GNOME's settings.
+
+### D23. A printer's number when its name can't be looked up
+
+Printers announce names that end in `.local`. Rocky and RHEL 10 can't look those up without nss-mdns, which is only in EPEL, and CUPS then can't add the printer. Scan asks Avahi for the number and uses that, and says that a new number from the router means adding it again. Where names work, the name is used.
+
+### D24. Encrypted where it works
+
+If a printer offers both, the encrypted connection is tried first. If it doesn't answer, Scan uses the plain one and says so before anything is added.
+
+### D25. The date on the paper follows the desktop's region
+
+3/4/2026 is March 4 with a US region and April 3 elsewhere. A due date, a birthday or a date to come isn't taken as the paper's date.
+
+### D26. No connector for Phosphor Local AI yet
+
+A connector would let a model read whatever is on the desk, often private papers. It needs its own fence, so it comes with 0.2.
