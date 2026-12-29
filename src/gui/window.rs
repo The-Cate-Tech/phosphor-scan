@@ -359,9 +359,14 @@ impl Window {
         let act = |name: &str, keys: &[&str], f: fn(&Rc<Window>)| {
             let a = gio::SimpleAction::new(name, None);
             let w = Rc::downgrade(self);
+            // With the crop frame up, only its own buttons count.
+            let anywhere = ["close", "about", "keys", "settings", "stop", "pictures", "address"].contains(&name);
+            let while_cropping = (anywhere && !["pictures", "address"].contains(&name)) || name.starts_with("crop");
             a.connect_activate(move |_, _| {
                 // A shortcut pressed behind an open dialog would change pages unseen.
-                if let Some(w) = w.upgrade().filter(|w| w.win.visible_dialog().is_none()) {
+                let Some(w) = w.upgrade() else { return };
+                let on_scan = w.stack.visible_child_name().as_deref() == Some("scan");
+                if w.win.visible_dialog().is_none() && (while_cropping || !w.view.is_cropping()) && (anywhere || on_scan) {
                     f(&w);
                 }
             });
@@ -464,7 +469,12 @@ impl Window {
         });
         let w = Rc::downgrade(self);
         self.stack.connect_visible_child_name_notify(move |s| {
-            if let Some(w) = w.upgrade().filter(|_| s.visible_child_name().as_deref() == Some("printers")) {
+            let Some(w) = w.upgrade() else { return };
+            let printers = s.visible_child_name().as_deref() == Some("printers");
+            let pages = !printers && !w.desk.borrow().pages.is_empty();
+            w.save_button.set_visible(pages);
+            w.new_button.set_visible(pages);
+            if printers {
                 w.printers.first_look(&w);
             }
         });
@@ -557,6 +567,7 @@ impl Window {
     }
 
     pub fn add_scanner(self: &Rc<Self>, d: Device) {
+        self.stack.set_visible_child_name("scan");
         self.first.set_visible(false);
         self.panel.set_visible(true);
         self.settings.borrow_mut().scanner = d.id.clone();
@@ -783,7 +794,6 @@ impl Window {
 
     fn edit(self: &Rc<Self>, f: impl FnOnce(&mut Page)) {
         let Some(i) = self.at() else { return };
-        // Turning while cropping would move the page away under the frame.
         {
             let mut d = self.desk.borrow_mut();
             f(&mut d.pages[i]);
@@ -823,7 +833,7 @@ impl Window {
         };
         self.refresh();
         // The picture stays until the pages are cleared, so this can be taken back.
-        let t = adw::Toast::builder().title("Page removed").button_label("Undo").timeout(8).build();
+        let t = adw::Toast::builder().title("Page removed").button_label("Undo").priority(adw::ToastPriority::High).timeout(8).build();
         let w = Rc::downgrade(self);
         t.connect_button_clicked(move |_| {
             let Some(w) = w.upgrade() else { return };
@@ -853,6 +863,12 @@ impl Window {
         self.crop_tools.set_visible(on);
         self.strip_scroll.set_sensitive(!on);
         self.save_button.set_sensitive(!on);
+        if !on {
+            // The frame had the keyboard; the page takes it back.
+            if let Some(b) = self.at().and_then(|i| self.strip.observe_children().item(i as u32)).and_downcast::<gtk::Button>() {
+                b.grab_focus();
+            }
+        }
         self.draw();
     }
 
@@ -864,14 +880,21 @@ impl Window {
         }
         let any = !pages.is_empty();
         self.middle.set_visible_child_name(if any { "pages" } else { "empty" });
-        self.save_button.set_visible(any);
-        self.new_button.set_visible(any);
+        let here = self.stack.visible_child_name().as_deref() != Some("printers");
+        self.save_button.set_visible(any && here);
+        self.new_button.set_visible(any && here);
         self.drawn.borrow_mut().retain(|d| pages.iter().any(|p| p.id == d.0));
+        // The strip is made again; without this the keyboard would end up in the footer.
+        let here = gtk::prelude::GtkWindowExt::focus(&self.win).is_some_and(|f| f.is_ancestor(&self.middle) && !f.is_ancestor(&self.tools));
         while let Some(c) = self.strip.first_child() {
             self.strip.remove(&c);
         }
         for (i, p) in pages.iter().enumerate() {
-            self.strip.append(&self.small(i, pages.len(), p));
+            let b = self.small(i, pages.len(), p);
+            self.strip.append(&b);
+            if here && self.chosen.get() == Some(p.id) && !self.view.is_cropping() {
+                b.grab_focus();
+            }
         }
         self.draw();
     }

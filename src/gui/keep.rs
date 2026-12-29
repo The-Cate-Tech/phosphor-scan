@@ -19,12 +19,15 @@ thread_local! {
 }
 
 pub fn default_folder() -> PathBuf {
-    glib::user_special_dir(glib::UserDirectory::Documents).unwrap_or_else(phosphor_scan::settings::home_dir)
+    let home = phosphor_scan::settings::home_dir();
+    let known = glib::user_special_dir(glib::UserDirectory::Documents);
+    known.or_else(|| Some(home.join("Documents")).filter(|d| d.is_dir())).unwrap_or(home)
 }
 
 /// Like ~/Documents/Scans.
 fn short(p: &std::path::Path) -> String {
     match p.strip_prefix(phosphor_scan::settings::home_dir()) {
+        Ok(r) if r.as_os_str().is_empty() => "Your home folder".into(),
         Ok(r) => format!("~/{}", r.display()),
         Err(_) => p.display().to_string(),
     }
@@ -191,7 +194,7 @@ fn saved(w: &Rc<Window>, files: &[PathBuf]) {
     } else {
         format!("Saved {} pictures. The next scan starts a new document.", files.len())
     };
-    let toast = adw::Toast::builder().title(glib::markup_escape_text(&t)).button_label("Open").timeout(12).build();
+    let toast = adw::Toast::builder().title(glib::markup_escape_text(&t)).button_label("Open").priority(adw::ToastPriority::High).timeout(12).build();
     let win = w.win.clone();
     toast.connect_button_clicked(move |_| {
         gtk::FileLauncher::new(Some(&gio::File::for_path(&f))).launch(Some(&win), gio::Cancellable::NONE, |_| {});

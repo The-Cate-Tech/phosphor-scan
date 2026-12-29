@@ -9,12 +9,8 @@ use crate::pdf;
 use std::fs::OpenOptions;
 use std::path::{Path, PathBuf};
 
-pub const FORMATS: [(&str, &str); 4] = [
-    ("pdf", "PDF with text you can search"),
-    ("pdf-pictures", "PDF with pictures only"),
-    ("jpg", "JPG pictures, one per page"),
-    ("png", "PNG pictures, one per page"),
-];
+pub const FORMATS: [(&str, &str); 4] =
+    [("pdf", "Searchable PDF"), ("pdf-pictures", "PDF, pictures only"), ("jpg", "JPG, one per page"), ("png", "PNG, one per page")];
 
 /// Save into `folder`. `reading` is needed for "pdf". Gives back what was written.
 pub fn save(

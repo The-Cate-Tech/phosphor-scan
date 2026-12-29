@@ -95,6 +95,8 @@ impl Printers {
     }
 
     pub fn list(&self, w: &Rc<Window>) {
+        self.here.remove_all();
+        self.here.append(&adw::ActionRow::builder().title("Checking\u{2026}").build());
         let w = w.clone();
         work(printers::installed, move |r| w.printers.show(&w, r));
     }
@@ -248,6 +250,9 @@ fn agree(w: &Rc<Window>, p: Plan) {
     p.notes.iter().for_each(|n| b.append(&text(n, "dim-label")));
     b.append(&text("This is what runs, with an administrator's password:", "dim-label"));
     b.append(&dialogs::command(&format!("sudo {}", p.command())));
+    let wrong = text("", "poor");
+    wrong.set_visible(false);
+    b.append(&wrong);
     let go = gtk::Button::builder().label("Add").halign(gtk::Align::End).build();
     go.add_css_class("suggested-action");
     go.add_css_class("pill");
@@ -258,7 +263,8 @@ fn agree(w: &Rc<Window>, p: Plan) {
     go.connect_clicked(move |g| {
         g.set_sensitive(false);
         g.set_label("Adding\u{2026}");
-        let (w, d, p, g) = (w.clone(), d2.clone(), p.clone(), g.clone());
+        wrong.set_visible(false);
+        let (w, d, p, g, wrong) = (w.clone(), d2.clone(), p.clone(), g.clone(), wrong.clone());
         let title = p.title.clone();
         work(
             move || printers::add(&p),
@@ -271,12 +277,14 @@ fn agree(w: &Rc<Window>, p: Plan) {
                 Err(e) => {
                     g.set_sensitive(true);
                     g.set_label("Add");
-                    w.say(&e);
+                    wrong.set_label(&e);
+                    wrong.set_visible(true);
                 }
             },
         );
     });
     d.present(Some(&win));
+    go.grab_focus();
 }
 
 fn remove(w: &Rc<Window>, p: &Printer) {

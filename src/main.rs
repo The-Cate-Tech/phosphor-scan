@@ -294,7 +294,10 @@ fn show_printers(find: bool) -> Result<(), String> {
         }
         for f in new {
             match printers::plan(&f, &have) {
-                Ok(p) => println!("{}\n    sudo {}", f.title, p.command()),
+                Ok(p) => {
+                    println!("{}\n    sudo {}", f.title, p.command());
+                    p.notes.iter().for_each(|n| println!("    {n}"));
+                }
                 Err(e) => println!("{}\n    {e}", f.title),
             }
         }
