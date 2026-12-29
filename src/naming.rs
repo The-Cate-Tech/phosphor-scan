@@ -87,7 +87,7 @@ pub fn suggest(lines: &[Line], today: Day, month_first: bool) -> Idea {
     let day = date.as_ref().map_or(today, |d| d.0);
     let mut parts: Vec<String> = vec![];
     // "Invoice 2026-01-02 Invoice" says it twice.
-    if let Some(k) = kind.filter(|k| !heading.as_ref().is_some_and(|h| h.to_lowercase().contains(&k.to_lowercase()))) {
+    if let Some(k) = kind.filter(|k| !heading.as_ref().is_some_and(|h| h.split(' ').any(|w| w.eq_ignore_ascii_case(k)))) {
         parts.push(k.into());
     }
     parts.push(day.to_string());
@@ -280,6 +280,14 @@ mod tests {
         assert_eq!(i.name, "2026-11-01 Invoice");
         let i = suggest(&page(&[("Offer", 80.0), ("Valid until 12/01/2026", 39.0), ("Party on 01/15/2027", 39.0)]), NOW, true);
         assert_eq!((i.name.as_str(), i.date.is_none()), ("2026-12-29 Offer", true));
+    }
+
+    #[test]
+    fn says_the_kind_once() {
+        let end = [("Dear neighbors,", 39.0), ("Sincerely, A.", 39.0)];
+        let named = |h: &'static str| suggest(&page(&[&[(h, 80.0)][..], &end].concat()), NOW, true).name;
+        assert_eq!(named("Garden Newsletter"), "Letter 2026-12-29 Garden Newsletter");
+        assert_eq!(named("Letter to the Editor"), "2026-12-29 Letter to the Editor");
     }
 
     #[test]
