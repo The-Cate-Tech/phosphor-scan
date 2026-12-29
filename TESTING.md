@@ -29,6 +29,20 @@ Run by Claude in Rocky 10.3 containers, partly with development builds and then 
 | Ink level | shown; the level itself was made up, because the pretend printer has none |
 | Window 420 pixels wide | usable |
 
+## 0.1.1, the print service switch (2026-12-29)
+
+Run by Claude in a Rocky 10.3 container with a real systemd, polkit and cups-browsed's real unit file (its program was replaced by a stand-in).
+
+| Tried | Result |
+|---|---|
+| On, off, on until a restart, off but starting with the PC, blocked by an administrator | shown rightly |
+| Off, with cups-browsed enabled | all of it disabled |
+| Asking for printers while it's off | doesn't start it |
+| Wrong password, Cancel | nothing changed |
+| Another service's name given to the root helper | refused |
+
+A restart itself wasn't tried; what systemd has enabled was read instead.
+
 ## Not tested yet
 
 - [ ] Any real scanner: USB, network, feeder, both sides

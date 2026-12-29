@@ -11,11 +11,12 @@ Rust. One program with a window and terminal commands on the same engine, and on
 | `src/pdf.rs` | Writes a PDF that only holds pictures |
 | `src/save.rs` | Puts finished files in place, never over another |
 | `src/printers.rs` | Runs `lpstat`, `ippfind`, `ipptool`, `avahi-resolve`, `lp` |
+| `src/service.rs` | Whether the print service is on, and switching it |
 | `src/run.rs` | Runs programs without a shell, with a time limit, and stops them |
 | `src/selftest.rs` | `--selftest`, with SANE's pretend scanner and a sample page |
 | `src/main.rs` | The terminal commands |
 | `src/gui/` | The window (GTK 4, libadwaita) |
-| `src/bin/helper.rs` | Root: add one driverless printer, or remove one |
+| `src/bin/helper.rs` | Root: add or remove a printer, switch the print service |
 
 ## Where things live
 

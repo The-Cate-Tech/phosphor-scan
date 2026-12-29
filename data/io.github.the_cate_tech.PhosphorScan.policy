@@ -29,4 +29,37 @@
     <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/phosphor-scan-helper</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">remove-printer</annotate>
   </action>
+  <action id="io.github.the_cate_tech.PhosphorScan.printing-on">
+    <description>Turn the print service on</description>
+    <message>Phosphor Scan needs your permission to turn the print service on, now and after every restart.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/phosphor-scan-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">printing-on</annotate>
+  </action>
+  <action id="io.github.the_cate_tech.PhosphorScan.printing-off">
+    <description>Turn the print service off</description>
+    <message>Phosphor Scan needs your permission to turn the print service off, now and after every restart.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/phosphor-scan-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">printing-off</annotate>
+  </action>
+  <action id="io.github.the_cate_tech.PhosphorScan.search-off">
+    <description>Turn off the search for shared printers</description>
+    <message>Phosphor Scan needs your permission to turn off the search for printers that other computers share.</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/phosphor-scan-helper</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">search-off</annotate>
+  </action>
 </policyconfig>

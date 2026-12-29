@@ -1,5 +1,5 @@
 .\" SPDX-License-Identifier: GPL-3.0-or-later
-.TH PHOSPHOR-SCAN 1 "December 2026" "Phosphor Scan 0.1.0"
+.TH PHOSPHOR-SCAN 1 "December 2026" "Phosphor Scan 0.1.1"
 .SH NAME
 phosphor-scan \- scan paper to searchable PDFs, and set up printers
 .SH SYNOPSIS
@@ -25,6 +25,10 @@ Turn JPG and PNG pictures into one searchable PDF.
 \fBprinters\fR [\fB\-\-find\fR]
 Printers on this PC and how they are doing. \fB\-\-find\fR also looks for new driverless
 ones and prints the command that adds each.
+.TP
+\fBprinting\fR [\fBon\fR|\fBoff\fR]
+Whether the print service is on, now and after a restart, or switch it. Off also
+disables what would start it again. Asks for an administrator's password.
 .TP
 \fB\-\-selftest\fR, \fB\-\-version\fR, \fB\-\-help\fR
 .SH OPTIONS

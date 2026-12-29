@@ -3,12 +3,12 @@
 #
 # RPM for RHEL 10 / Rocky 10 / AlmaLinux 10. Built offline from the vendored
 # tarball, which carries this spec:
-#   rpmbuild -ta phosphor-scan-0.1.0-vendored.tar.gz
+#   rpmbuild -ta phosphor-scan-0.1.1-vendored.tar.gz
 %global debug_package %{nil}
 %global app_id io.github.the_cate_tech.PhosphorScan
 
 Name:           phosphor-scan
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Scans paper to searchable PDFs and sets up driverless printers
 # The programs also contain Rust crates under these licences; see THIRD-PARTY.md.
@@ -88,5 +88,8 @@ appstream-util validate-relax --nonet %{buildroot}%{_metainfodir}/%{app_id}.meta
 %{_datadir}/icons/hicolor/*/apps/%{app_id}*
 
 %changelog
+* Tue Dec 29 2026 Dennis Walter Godowsky - 0.1.1-1
+- A switch for the print service, and a warning about cups-browsed
+
 * Tue Dec 29 2026 Dennis Walter Godowsky - 0.1.0-1
 - First release

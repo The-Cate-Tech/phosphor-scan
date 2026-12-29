@@ -3,15 +3,23 @@
 //! The Printers page: what's set up here, how it's doing, and adding a new one.
 
 use super::window::Window;
-use super::{dialogs, text, work, FIREWALL};
+use super::{dialogs, text, work, FIREWALL, SEARCH_ABOUT};
 use adw::prelude::*;
 use gtk::glib;
 use phosphor_scan::printers::{self, Found, Health, Plan, Printer};
+use phosphor_scan::service::{self, Service, Switch};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 pub struct Printers {
     pub widget: gtk::ScrolledWindow,
+    power: adw::SwitchRow,
+    keep: gtk::Button,
+    search: adw::ActionRow,
+    search_off: gtk::Button,
+    /// What the switch shows is being set, not chosen.
+    setting: Cell<bool>,
+    now: Cell<Service>,
     here: gtk::ListBox,
     found: gtk::ListBox,
     found_note: gtk::Label,
@@ -32,7 +40,23 @@ impl Printers {
             .margin_start(16)
             .margin_end(16)
             .build();
-        b.append(&text("On this PC", "title-3"));
+        let service = dialogs::rows();
+        let power = adw::SwitchRow::builder().title("Print service").subtitle("Checking\u{2026}").sensitive(false).build();
+        let keep = gtk::Button::builder().valign(gtk::Align::Center).visible(false).build();
+        power.add_suffix(&keep);
+        service.append(&power);
+        let search = adw::ActionRow::builder()
+            .title("Search for shared printers is on (cups-browsed)")
+            .subtitle(glib::markup_escape_text(SEARCH_ABOUT))
+            .build();
+        let search_off = gtk::Button::builder().label("Turn off\u{2026}").valign(gtk::Align::Center).build();
+        search.add_suffix(&search_off);
+        service.append(&search);
+        search.set_visible(false);
+        b.append(&service);
+        let t = text("On this PC", "title-3");
+        t.set_margin_top(14);
+        b.append(&t);
         let here = dialogs::rows();
         b.append(&here);
         let t = text("New printers", "title-3");
@@ -65,10 +89,44 @@ impl Printers {
         b.append(&firewall);
         let c = adw::Clamp::builder().maximum_size(640).child(&b).build();
         let widget = gtk::ScrolledWindow::builder().child(&c).hscrollbar_policy(gtk::PolicyType::Never).build();
-        Printers { widget, here, found, found_note, firewall, look, address, known: RefCell::default(), seen: Cell::new(false) }
+        Printers {
+            widget,
+            power,
+            keep,
+            search,
+            search_off,
+            setting: Cell::new(false),
+            now: Cell::default(),
+            here,
+            found,
+            found_note,
+            firewall,
+            look,
+            address,
+            known: RefCell::default(),
+            seen: Cell::new(false),
+        }
     }
 
     pub fn wire(&self, w: &Rc<Window>) {
+        let x = Rc::downgrade(w);
+        self.power.connect_active_notify(move |r| {
+            if let Some(w) = x.upgrade().filter(|w| !w.printers.setting.get()) {
+                flip(&w, if r.is_active() { Switch::On } else { Switch::Off });
+            }
+        });
+        let x = Rc::downgrade(w);
+        self.keep.connect_clicked(move |_| {
+            if let Some(w) = x.upgrade() {
+                flip(&w, if w.printers.now.get().on { Switch::On } else { Switch::Off });
+            }
+        });
+        let x = Rc::downgrade(w);
+        self.search_off.connect_clicked(move |_| {
+            if let Some(w) = x.upgrade() {
+                flip(&w, Switch::SearchOff);
+            }
+        });
         let x = Rc::downgrade(w);
         self.look.connect_clicked(move |_| {
             if let Some(w) = x.upgrade() {
@@ -84,7 +142,7 @@ impl Printers {
     }
 
     pub fn unstick(&self) {
-        self.look.set_sensitive(true);
+        self.look.set_sensitive(self.now.get().on);
         self.look.set_label("Look for printers");
     }
 
@@ -98,7 +156,54 @@ impl Printers {
         self.here.remove_all();
         self.here.append(&adw::ActionRow::builder().title("Checking\u{2026}").build());
         let w = w.clone();
-        work(printers::installed, move |r| w.printers.show(&w, r));
+        work(
+            || {
+                let s = service::state();
+                // Asking CUPS while it's off would only give an error, or wake it.
+                let p = if s.as_ref().is_ok_and(|s| !s.on) { None } else { Some(printers::installed()) };
+                (s, p)
+            },
+            move |(s, p)| {
+                let me = &w.printers;
+                match s {
+                    Ok(s) => me.tell_service(s),
+                    Err(e) => me.power.set_subtitle(&glib::markup_escape_text(&e)),
+                }
+                match p {
+                    Some(p) => me.show(&w, p),
+                    None => {
+                        me.here.remove_all();
+                        me.known.borrow_mut().clear();
+                        me.here.append(
+                            &adw::ActionRow::builder()
+                                .title("The print service is off")
+                                .subtitle("Turn it on above to see and add printers.")
+                                .build(),
+                        );
+                    }
+                }
+            },
+        );
+    }
+
+    fn tell_service(&self, s: Service) {
+        self.now.set(s);
+        self.setting.set(true);
+        self.power.set_active(s.on);
+        self.setting.set(false);
+        self.power.set_sensitive(s.installed);
+        self.power.set_subtitle(s.describe());
+        // Now and after a restart differ: offer to make it stay the way it is now.
+        self.keep.set_visible(s.installed && s.on != s.boot);
+        self.keep.set_label(if s.on { "Keep on\u{2026}" } else { "Keep off\u{2026}" });
+        self.search.set_visible(s.search);
+        self.look.set_sensitive(s.on);
+        self.address.set_sensitive(s.on);
+        if !s.on {
+            self.found.set_visible(false);
+            self.found_note.set_visible(false);
+            self.firewall.set_visible(false);
+        }
     }
 
     fn show(&self, w: &Rc<Window>, r: Result<Vec<Printer>, String>) {
@@ -219,6 +324,41 @@ impl Printers {
         self.found.set_visible(false);
         self.list(w);
     }
+}
+
+/// Say what it means, show the command, and ask. Whatever the answer, the switch then
+/// shows what is really so.
+fn flip(w: &Rc<Window>, to: Switch) {
+    let now = w.printers.now.get();
+    let (title, body, yes) = match to {
+        Switch::On => ("Turn the print service on?", "This PC can print, now and after every restart. On Rocky and RHEL it only takes jobs from this PC, not from the network, unless someone changed that.", "Turn on"),
+        Switch::Off => ("Turn the print service off?", "Nothing can print from this PC, now or after a restart. A page that's printing stops; your printers stay set up. Scanning still works.", "Turn off"),
+        Switch::SearchOff => ("Turn off the search for shared printers?", "Printers that another computer shares may disappear from this PC. Printers added here stay.", "Turn off"),
+    };
+    let a = adw::AlertDialog::builder().heading(title).body(body).extra_child(&dialogs::command(&service::command(to, now.search_installed))).build();
+    a.add_responses(&[("no", "Cancel"), ("yes", yes)]);
+    a.set_response_appearance("yes", adw::ResponseAppearance::Suggested);
+    a.set_default_response(Some("yes"));
+    a.set_close_response("no");
+    let w2 = w.clone();
+    a.connect_response(None, move |_, r| {
+        let w = w2.clone();
+        if r != "yes" {
+            w.printers.tell_service(w.printers.now.get());
+            return;
+        }
+        w.printers.power.set_sensitive(false);
+        work(
+            move || service::switch(to),
+            move |r| {
+                if let Err(e) = r {
+                    w.say(&e);
+                }
+                w.printers.list(&w);
+            },
+        );
+    });
+    a.present(Some(&w.win));
 }
 
 fn tell(row: &adw::ExpanderRow, h: Result<Health, String>, buttons: &gtk::Box) {

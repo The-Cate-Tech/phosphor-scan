@@ -8,6 +8,7 @@ use phosphor_scan::naming::{month_first, suggest, Day};
 use phosphor_scan::pages::{import, sweep_terminals, Desk};
 use phosphor_scan::run::Stop;
 use phosphor_scan::sane::{self, Color, Feed, Job, News};
+use phosphor_scan::service::{self, Switch};
 use phosphor_scan::settings::{pages_dir, Settings};
 use phosphor_scan::{ocr, printers, save, selftest, BYLINE, HOME_PAGE, VERSION};
 use std::io::{IsTerminal, Write};
@@ -20,6 +21,7 @@ Usage: phosphor-scan [FILE...]         open the window, with pictures if you nam
        phosphor-scan scan [options]    scan and save
        phosphor-scan ocr FILE...       pictures to one searchable PDF
        phosphor-scan printers [--find] printers on this PC, and new ones
+       phosphor-scan printing [on|off] is the print service on? Switch it
        phosphor-scan --selftest | --version | --help
 
 Options for scan and ocr:
@@ -59,6 +61,7 @@ fn main() -> ExitCode {
             options(rest).and_then(|(o, f)| if f.is_empty() { Err("Which pictures? phosphor-scan ocr FILE...".into()) } else { read(&o, &f) })
         }
         Some("printers") => show_printers(rest.first().map(String::as_str) == Some("--find")),
+        Some("printing") => printing(rest.first().map(String::as_str)),
         Some(o) if o.starts_with('-') => Err(format!("I don't know {o}. See phosphor-scan --help")),
         _ => return gui::start(&args),
     };
@@ -269,6 +272,28 @@ fn finish(d: &Desk, o: &Options) -> Result<(), String> {
     for f in save::save(&pages, reading.as_ref(), folder, &name, &o.format, &work)? {
         println!("{}", f.display());
     }
+    Ok(())
+}
+
+fn printing(want: Option<&str>) -> Result<(), String> {
+    let now = service::state()?;
+    let w = match want {
+        None => {
+            println!("Print service: {}", now.describe());
+            if now.search {
+                println!("cups-browsed: on. {}", gui::SEARCH_ABOUT);
+            }
+            return Ok(());
+        }
+        Some("on") => Switch::On,
+        Some("off") => Switch::Off,
+        Some(x) => return Err(format!("{x} isn't on or off")),
+    };
+    if !now.installed {
+        return Err(now.describe().into());
+    }
+    eprintln!("{}", service::command(w, now.search_installed));
+    println!("Print service: {}", service::switch(w)?.describe());
     Ok(())
 }
 

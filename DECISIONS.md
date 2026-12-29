@@ -105,3 +105,13 @@ If a printer offers both, the encrypted connection is tried first. If it doesn't
 ### D26. No connector for Phosphor Local AI yet
 
 A connector would let a model read whatever is on the desk, often private papers. It needs its own fence, so it comes with 0.2.
+
+### D27. A switch for the print service (Dennis, 2026-12-29)
+
+Installing Scan can bring CUPS to a PC that had none. dnf enables it but doesn't start it, so printing doesn't work until a restart, with no hint why. And someone who never prints should be able to turn it off. The switch covers both, now and after a restart.
+
+Off stops and disables `cups.service`, `cups.socket` and `cups.path`, because the socket alone would start it again, and `cups-browsed` where it's installed, because that starts CUPS too. Avahi stays: scanners and other programs use it.
+
+### D28. Scan warns about cups-browsed, and doesn't claim more
+
+It listened to the whole network and had serious holes in 2024 (CVE-2024-47176 and related). They're fixed, and Rocky leaves it disabled, so the warning only shows when it's on. The rest of a security checkup belongs in Phosphor Shield.

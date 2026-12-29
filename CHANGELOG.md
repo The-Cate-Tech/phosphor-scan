@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 — 2026-12-29
+
+- A switch for the print service at the top of the Printers page. It shows whether printing is on now and after a restart. Installing Scan can bring the print service to a PC that had none, and it then isn't running until a restart or this switch
+- Off really is off: the service, what wakes it up, and the search that would start it again. Scanning doesn't need it
+- A warning, with a button, when the search for shared printers (cups-browsed) is on
+- In the terminal: `phosphor-scan printing`, `printing on`, `printing off`
+- Commands shown in dialogs no longer start out selected
+
 ## 0.1.0 — 2026-12-29
 
 First release, as an RPM for Rocky and RHEL 10.

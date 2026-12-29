@@ -36,7 +36,7 @@ pub fn command(c: &str) -> gtk::Box {
     let b = gtk::Box::builder().spacing(8).build();
     b.add_css_class("block");
     let l = text(c, "code command");
-    l.set_selectable(true);
+    // Not selectable: the keyboard would land on it and select everything. There's Copy.
     l.set_hexpand(true);
     b.append(&l);
     let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text("Copy").valign(gtk::Align::Start).build();

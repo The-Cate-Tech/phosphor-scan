@@ -11,6 +11,7 @@ pub mod run;
 pub mod sane;
 pub mod save;
 pub mod selftest;
+pub mod service;
 pub mod settings;
 
 pub const APP_ID: &str = "io.github.the_cate_tech.PhosphorScan";

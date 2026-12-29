@@ -8,9 +8,9 @@ Please report security problems privately: open the [Security tab](https://githu
 
 `/usr/libexec/phosphor-scan-helper` is the only part that runs as root.
 
-- It knows two jobs: add a driverless printer, and remove a printer. Each needs an administrator's password through polkit, every time.
+- It knows five jobs: add a driverless printer, remove a printer, turn the print service on, turn it off, and turn off cups-browsed. Each needs an administrator's password through polkit, every time.
 - It checks the queue name, the title and the address again. Only `ipp://` and `ipps://` addresses are taken, and no value can become an option.
-- It drops the caller's environment and starts `lpadmin` directly, without a shell.
+- It drops the caller's environment and starts `lpadmin` or `systemctl` directly, without a shell. The names of the services are fixed; it can't switch any other.
 - Printers it adds aren't shared with other computers.
 
 The window refuses to run as root.

@@ -22,6 +22,9 @@ pub const FIREWALL: (&str, &str) = (
     "sudo firewall-cmd --permanent --add-service=mdns && sudo firewall-cmd --reload",
 );
 
+pub const SEARCH_ABOUT: &str =
+    "It listens for printers that other computers share. It had serious security holes in 2024, fixed since. Scan doesn't need it, and few homes do.";
+
 /// The area to scan: the paper, or as much of it as this scanner can see.
 pub fn size(paper: &str, area: Option<(f64, f64)>) -> Option<(f64, f64)> {
     let (mw, mh) = area?;

@@ -48,7 +48,7 @@ pub fn running() -> bool {
 
 pub fn installed() -> Result<Vec<Printer>, String> {
     if !running() {
-        return Err("The print service isn't running. In a terminal: sudo systemctl enable --now cups avahi-daemon".into());
+        return Err("The print service is off. Turn it on at the top of the Printers page, or in a terminal: phosphor-scan printing on".into());
     }
     let mut c = program("lpstat");
     c.args(["-v", "-d", "-l", "-p"]);
@@ -348,7 +348,7 @@ pub fn test_page(queue: &str) -> Result<(), String> {
 }
 
 /// Ask for an administrator's password and do one job.
-fn helper(args: &[&str]) -> Result<(), String> {
+pub(crate) fn helper(args: &[&str]) -> Result<(), String> {
     let version = Command::new(HELPER).arg("version").stdin(Stdio::null()).output();
     if !version.is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() == crate::VERSION) {
         return Err(

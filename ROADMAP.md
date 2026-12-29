@@ -8,6 +8,10 @@ Plug in a printer or scanner, or use your phone, and get a searchable, sensibly 
 
 Scanning from the glass and the feeder, photos as pages, page tools, searchable PDFs with suggested names, driverless printers, terminal commands.
 
+## 0.1.1 (built 2026-12-29)
+
+A switch for the print service, and a warning about cups-browsed.
+
 ## 0.2
 
 - The phone as a scanner, through Phosphor Link

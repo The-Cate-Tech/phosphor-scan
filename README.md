@@ -28,6 +28,12 @@ Everything it needs is in Rocky's own BaseOS and AppStream.
 - **Keeps unsaved pages** if the app or the PC stops.
 - **Adds driverless printers** in two clicks, after showing the exact command. Shows what a printer reports about paper, ink and jams, and prints a test page.
 
+## Turning printing off
+
+If you never print, switch the print service off at the top of the Printers page. That's one program less running with system rights. Scanning keeps working, and your printers stay set up for when you turn it on again.
+
+On Rocky and RHEL the print service only takes jobs from the PC itself, not from the network. The part that did listen to the network, cups-browsed, is off there unless someone turned it on; Scan warns you if it is.
+
 ## In the terminal
 
 ```bash
@@ -35,6 +41,7 @@ phosphor-scan devices
 phosphor-scan scan --feeder --folder ~/Documents
 phosphor-scan ocr photo1.jpg photo2.jpg
 phosphor-scan printers --find
+phosphor-scan printing off
 ```
 
 `phosphor-scan --help` and `man phosphor-scan` list everything.
@@ -69,7 +76,7 @@ sudo make install
 
 ## AI assistance
 
-The code, documents and icon of 0.1.0 were written with Claude Opus 5.6 (Anthropic), to Dennis Godowsky's design and decisions. The tests in [TESTING.md](TESTING.md) were run by Claude in containers. The app itself contains no AI.
+The code, documents and icon were written with Claude Opus 5.6 (Anthropic), to Dennis Godowsky's design and decisions. The tests in [TESTING.md](TESTING.md) were run by Claude in containers. The app itself contains no AI.
 
 ## More
 

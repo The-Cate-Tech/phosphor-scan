@@ -22,6 +22,7 @@
       <li>Saves as searchable PDF, plain PDF, JPG or PNG, and never over an existing file</li>
       <li>Keeps unsaved pages if the PC or the app stops</li>
       <li>Adds driverless printers in two clicks, and shows paper and ink trouble where the printer reports it</li>
+      <li>Turns the PC's print service on, or fully off if you don't print</li>
       <li>Works in the terminal too: phosphor-scan scan</li>
     </ul>
     <p>
@@ -64,6 +65,11 @@
     <color type="primary" scheme_preference="dark">#17613c</color>
   </branding>
   <releases>
+    <release version="0.1.1" date="2026-12-29">
+      <description>
+        <p>A switch for the print service at the top of the Printers page. It shows whether printing is on now and after a restart, turns it on where it isn't running, or fully off if you don't print. Also a warning when the search for shared printers is on.</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-12-29">
       <description>
         <p>First release: scan from the glass or a paper feeder, or start from photos; turn, crop and reorder; searchable PDFs with a suggested name; driverless printers in two clicks; and the same in the terminal.</p>
