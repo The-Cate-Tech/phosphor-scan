@@ -121,7 +121,8 @@ fn same_place(a: &str, b: &str) -> bool {
 pub fn check_uri(u: &str) -> Result<(), String> {
     let rest = u.strip_prefix("ipp://").or(u.strip_prefix("ipps://")).ok_or("Only ipp:// and ipps:// addresses work without a driver.")?;
     let host = rest.split('/').next().unwrap_or("");
-    let fine = !host.is_empty() && !host.starts_with('-') && u.len() <= 300 && rest.chars().all(|c| c.is_ascii_alphanumeric() || ".:%_~/-[]".contains(c));
+    let fine =
+        !host.is_empty() && !host.starts_with('-') && u.len() <= 300 && rest.chars().all(|c| c.is_ascii_alphanumeric() || ".:%_~/-[]".contains(c));
     fine.then_some(()).ok_or_else(|| "That address has something in it that a printer's address can't have.".into())
 }
 
@@ -203,7 +204,8 @@ pub fn plan(f: &Found, known: &[Printer]) -> Result<Plan, String> {
 /// A printer that doesn't announce itself, by address.
 pub fn at_address(host: &str) -> Result<Found, String> {
     let host = host.trim().trim_end_matches('/');
-    let uris = if host.starts_with("ipp") { vec![host.to_string()] } else { ["ipps", "ipp"].iter().map(|s| format!("{s}://{host}/ipp/print")).collect() };
+    let uris =
+        if host.starts_with("ipp") { vec![host.to_string()] } else { ["ipps", "ipp"].iter().map(|s| format!("{s}://{host}/ipp/print")).collect() };
     let mut why = String::new();
     for uri in uris {
         check_uri(&uri)?;
@@ -338,14 +340,20 @@ pub fn test_page(queue: &str) -> Result<(), String> {
     let mut c = program("lp");
     c.args(["-d", queue, "-t", "Phosphor Scan test page", TEST_PAGE]);
     let d = ask(c, 30)?;
-    if d.ok() { Ok(()) } else { Err(format!("It didn't print: {}", d.last_words())) }
+    if d.ok() {
+        Ok(())
+    } else {
+        Err(format!("It didn't print: {}", d.last_words()))
+    }
 }
 
 /// Ask for an administrator's password and do one job.
 fn helper(args: &[&str]) -> Result<(), String> {
     let version = Command::new(HELPER).arg("version").stdin(Stdio::null()).output();
     if !version.is_ok_and(|o| String::from_utf8_lossy(&o.stdout).trim() == crate::VERSION) {
-        return Err("The part of Scan that sets up printers is missing or from another version. In a terminal: sudo dnf reinstall phosphor-scan".into());
+        return Err(
+            "The part of Scan that sets up printers is missing or from another version. In a terminal: sudo dnf reinstall phosphor-scan".into()
+        );
     }
     let mut c = if unsafe { libc::geteuid() } == 0 { Command::new(HELPER) } else { Command::new("pkexec") };
     if c.get_program() == "pkexec" {
@@ -357,8 +365,12 @@ fn helper(args: &[&str]) -> Result<(), String> {
     match o.status.code() {
         Some(0) => Ok(()),
         Some(126) => Err("You didn't give permission, so nothing was changed.".into()),
-        Some(127) if err.contains("Not authorized") => Err("The password wasn't accepted, or this account isn't allowed to do that. Nothing was changed.".into()),
-        Some(127) => Err("Permission couldn't be asked for, so nothing was changed. The command shown can be run in a terminal with sudo instead.".into()),
+        Some(127) if err.contains("Not authorized") => {
+            Err("The password wasn't accepted, or this account isn't allowed to do that. Nothing was changed.".into())
+        }
+        Some(127) => {
+            Err("Permission couldn't be asked for, so nothing was changed. The command shown can be run in a terminal with sudo instead.".into())
+        }
         _ => Err(err.lines().last().unwrap_or("It stopped without saying why.").trim_start_matches("phosphor-scan-helper: ").into()),
     }
 }
@@ -402,7 +414,14 @@ mod tests {
     fn tells_how_a_printer_is_doing() {
         let t = "    Get-Printer-Attributes:\n        printer-uri (uri) = x\n        RECEIVED: 9 bytes in response\n        printer-state (enum) = stopped\n        printer-state-reasons (1setOf keyword) = media-empty-error,toner-low-warning,odd-thing\n        marker-names (1setOf nameWithoutLanguage) = Black Toner,Waste\n        marker-types (1setOf keyword) = toner,waste-toner\n        marker-levels (1setOf integer) = 8,40\n";
         let h = judge(&read_attributes(t));
-        assert_eq!(h, Health { state: "Stopped".into(), trouble: vec!["It's out of paper.".into(), "Toner is running low.".into(), "It reports: odd thing.".into()], ink: vec![("Black Toner".into(), 8)] });
+        assert_eq!(
+            h,
+            Health {
+                state: "Stopped".into(),
+                trouble: vec!["It's out of paper.".into(), "Toner is running low.".into(), "It reports: odd thing.".into()],
+                ink: vec![("Black Toner".into(), 8)]
+            }
+        );
         assert_eq!(host_port("ipp://a.local:8631/ipp"), Some(("a.local".into(), 8631)));
         assert_eq!(host_port("ipps://[::1]/ipp"), Some(("::1".into(), 631)));
     }

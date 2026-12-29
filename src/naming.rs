@@ -111,11 +111,13 @@ fn kind(page: &[&Line]) -> Option<&'static str> {
 }
 
 const MONTHS: [&str; 12] = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-const M: &str = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+const M: &str =
+    r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
 static ISO: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b((?:19|20)\d\d)[-/.](\d{1,2})[-/.](\d{1,2})\b").unwrap());
 static NUM: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b(\d{1,2})([-/.])(\d{1,2})([-/.])((?:19|20)?\d\d)\b").unwrap());
 static MDY: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!(r"(?i)\b{M}\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+((?:19|20)\d\d)\b")).unwrap());
-static DMY: LazyLock<Regex> = LazyLock::new(|| Regex::new(&format!(r"(?i)\b(\d{{1,2}})(?:st|nd|rd|th)?[\s-]+(?:of\s+)?{M}\.?,?[\s-]+((?:19|20)\d\d)\b")).unwrap());
+static DMY: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(&format!(r"(?i)\b(\d{{1,2}})(?:st|nd|rd|th)?[\s-]+(?:of\s+)?{M}\.?,?[\s-]+((?:19|20)\d\d)\b")).unwrap());
 
 fn month(s: &str) -> u32 {
     let k = s.to_lowercase();
@@ -230,12 +232,19 @@ mod tests {
     const NOW: Day = Day { year: 2026, month: 12, day: 29 };
 
     fn page(l: &[(&str, f64)]) -> Vec<Line> {
-        l.iter().enumerate().map(|(i, (t, h))| Line { page: 1, text: (*t).into(), top: 100.0 + i as f64 * 80.0, height: *h, sure: 95.0, of: 3300.0 }).collect()
+        l.iter()
+            .enumerate()
+            .map(|(i, (t, h))| Line { page: 1, text: (*t).into(), top: 100.0 + i as f64 * 80.0, height: *h, sure: 95.0, of: 3300.0 })
+            .collect()
     }
 
     #[test]
     fn names_a_receipt() {
-        let i = suggest(&page(&[("Receipt 004417", 40.0), ("MAPLE STREET HARDWARE", 89.0), ("12/19/2026 10:42 AM", 39.0), ("Subtotal $20.47", 39.0)]), NOW, true);
+        let i = suggest(
+            &page(&[("Receipt 004417", 40.0), ("MAPLE STREET HARDWARE", 89.0), ("12/19/2026 10:42 AM", 39.0), ("Subtotal $20.47", 39.0)]),
+            NOW,
+            true,
+        );
         assert_eq!(i.name, "Receipt 2026-12-19 Maple Street Hardware");
         assert!(i.why().contains("12/19/2026"));
     }
@@ -263,7 +272,11 @@ mod tests {
 
     #[test]
     fn a_due_date_is_not_when_it_was_written() {
-        let i = suggest(&page(&[("Invoice", 80.0), ("Payment due 12/01/2026", 39.0), ("Date: 11/01/2026", 39.0), ("Bill to: A. Example", 39.0)]), NOW, true);
+        let i = suggest(
+            &page(&[("Invoice", 80.0), ("Payment due 12/01/2026", 39.0), ("Date: 11/01/2026", 39.0), ("Bill to: A. Example", 39.0)]),
+            NOW,
+            true,
+        );
         assert_eq!(i.name, "2026-11-01 Invoice");
         let i = suggest(&page(&[("Offer", 80.0), ("Valid until 12/01/2026", 39.0), ("Party on 01/15/2027", 39.0)]), NOW, true);
         assert_eq!((i.name.as_str(), i.date.is_none()), ("2026-12-29 Offer", true));

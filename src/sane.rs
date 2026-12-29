@@ -113,7 +113,11 @@ pub fn at_address(host: &str) -> Result<Device, String> {
     if !fine {
         return Err("That doesn't look like an address. It's usually four numbers, like 192.168.1.40".into());
     }
-    let d = Device { id: format!("airscan:escl:Scanner at {}:http://{host}/eSCL", host.replace(':', " ")), name: format!("Scanner at {host}"), driverless: true };
+    let d = Device {
+        id: format!("airscan:escl:Scanner at {}:http://{host}/eSCL", host.replace(':', " ")),
+        name: format!("Scanner at {host}"),
+        driverless: true,
+    };
     abilities(&d.id).map_err(|_| format!("No driverless scanner answered at {host}"))?;
     Ok(d)
 }
@@ -333,7 +337,10 @@ mod tests {
     #[test]
     fn lists_each_scanner_once() {
         let l = list("escl:http://10.0.0.5:80\tHP\tOfficeJet Pro 9010\tflatbed scanner\nairscan:e0:HP OfficeJet Pro 9010 [AB12]\teSCL\tHP OfficeJet Pro 9010 [AB12]\tip=10.0.0.5\nv4l:/dev/video0\tNoname\tC920\tvirtual device\ngenesys:libusb:001:004\tCanon\tLiDE 210\tflatbed scanner\nnonsense\n");
-        assert_eq!(l.iter().map(|d| (d.name.as_str(), d.driverless)).collect::<Vec<_>>(), [("HP OfficeJet Pro 9010 [AB12]", true), ("Canon LiDE 210", false)]);
+        assert_eq!(
+            l.iter().map(|d| (d.name.as_str(), d.driverless)).collect::<Vec<_>>(),
+            [("HP OfficeJet Pro 9010 [AB12]", true), ("Canon LiDE 210", false)]
+        );
     }
 
     #[test]

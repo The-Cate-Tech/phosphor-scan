@@ -28,37 +28,21 @@ mod modern {
 }
 
 fn base_css(look: &str) -> String {
-    let (green, amber, red, line, code) = match look {
-        "modern" => (modern::GREEN, modern::AMBER, modern::RED, "rgba(255,255,255,0.20)", modern::STATUS_BG),
-        _ => ("@success_color", "@warning_color", "@error_color", "alpha(currentColor,0.18)", "alpha(currentColor,0.06)"),
+    let (green, amber, code) = match look {
+        "modern" => (modern::GREEN, modern::AMBER, modern::STATUS_BG),
+        _ => ("@success_color", "@warning_color", "alpha(currentColor,0.06)"),
     };
     format!(
         r#"
 .by-line {{ font-size: 0.72em; opacity: 0.6; }}
 .by-line button, button.by-line {{ font-size: 0.78em; min-height: 0; padding: 1px 6px; font-weight: normal; }}
-.sheet {{ border: 1px solid {line}; border-radius: 14px; background-color: @card_bg_color; padding: 16px 18px; }}
-.section {{ font-weight: 700; font-size: 0.82em; letter-spacing: 1px; opacity: 0.65; }}
 .code {{ font-family: "JetBrains Mono", "Source Code Pro", "Noto Sans Mono", "DejaVu Sans Mono", monospace; font-size: 0.92em; }}
 .block {{ background-color: {code}; border: 1px solid alpha(currentColor,0.12); border-radius: 9px; padding: 10px 12px; }}
 .command {{ color: {green}; }}
-.dot {{ min-width: 10px; min-height: 10px; border-radius: 99px; }}
-.dot.serious {{ background-color: {red}; }}
-.dot.problem {{ background-color: {amber}; }}
-.dot.note {{ background-color: alpha(currentColor,0.45); }}
-.dot.fine {{ background-color: {green}; }}
-.dot.unknown {{ background-color: transparent; border: 2px solid {amber}; min-width: 7px; min-height: 7px; }}
-.dot.absent {{ background-color: transparent; border: 2px solid alpha(currentColor,0.3); min-width: 7px; min-height: 7px; }}
-.level {{ font-weight: 700; font-size: 0.8em; letter-spacing: 1px; }}
-.level.serious {{ color: {red}; }}
-.level.problem {{ color: {amber}; }}
-.level.note {{ opacity: 0.7; }}
-.level.fine {{ color: {green}; }}
-.before {{ border-left: 3px solid {amber}; padding-left: 12px; }}
 .good {{ color: {green}; font-weight: 700; }}
 .poor {{ color: {amber}; font-weight: 700; }}
-.word {{ color: {green}; }}
-.row-title {{ font-weight: 600; }}
-.navigation-sidebar row {{ padding: 9px 10px; border-radius: 9px; }}
+button.page {{ padding: 6px; border: 2px solid transparent; }}
+button.page.chosen {{ border-color: {green}; }}
 "#
     )
 }

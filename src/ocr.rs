@@ -76,7 +76,8 @@ pub fn language_name(code: &str) -> &str {
 pub fn sheet(file: &Path, p: &Page, dir: &Path, n: usize) -> Result<PathBuf, String> {
     let i = render(file, p, false)?;
     let to = dir.join(format!("{n:04}.{}", if p.black { "png" } else { "jpg" }));
-    if p.black { write_png(&i, p.dpi, true, &to) } else { write_jpg(&i, p.dpi, 88, &to) }.map_err(|e| format!("Page {} can't be prepared: {e}", n + 1))?;
+    if p.black { write_png(&i, p.dpi, true, &to) } else { write_jpg(&i, p.dpi, 88, &to) }
+        .map_err(|e| format!("Page {} can't be prepared: {e}", n + 1))?;
     Ok(to)
 }
 

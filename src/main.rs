@@ -52,8 +52,12 @@ fn main() -> ExitCode {
         }
         Some("--selftest") => return if selftest::run() { ExitCode::SUCCESS } else { ExitCode::FAILURE },
         Some("devices") => devices(),
-        Some("scan") => options(rest).and_then(|(o, f)| if f.is_empty() { scan(&o) } else { Err(format!("I don't know what to do with {}", f[0].display())) }),
-        Some("ocr") => options(rest).and_then(|(o, f)| if f.is_empty() { Err("Which pictures? phosphor-scan ocr FILE...".into()) } else { read(&o, &f) }),
+        Some("scan") => {
+            options(rest).and_then(|(o, f)| if f.is_empty() { scan(&o) } else { Err(format!("I don't know what to do with {}", f[0].display())) })
+        }
+        Some("ocr") => {
+            options(rest).and_then(|(o, f)| if f.is_empty() { Err("Which pictures? phosphor-scan ocr FILE...".into()) } else { read(&o, &f) })
+        }
         Some("printers") => show_printers(rest.first().map(String::as_str) == Some("--find")),
         Some(o) if o.starts_with('-') => Err(format!("I don't know {o}. See phosphor-scan --help")),
         _ => return gui::start(&args),
@@ -161,7 +165,10 @@ fn devices() -> Result<(), String> {
 }
 
 fn nothing_found() -> String {
-    format!("No scanner was found. Is it switched on, and on the same network?\n{}\nIf you know its address, add: --address 192.168.1.40", gui::FIREWALL.0.to_string() + "\n    " + gui::FIREWALL.1)
+    format!(
+        "No scanner was found. Is it switched on, and on the same network?\n{}\nIf you know its address, add: --address 192.168.1.40",
+        gui::FIREWALL.0.to_string() + "\n    " + gui::FIREWALL.1
+    )
 }
 
 /// A desk of its own beside the window's, removed at the end whatever happens.

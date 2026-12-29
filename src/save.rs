@@ -17,7 +17,14 @@ pub const FORMATS: [(&str, &str); 4] = [
 ];
 
 /// Save into `folder`. `reading` is needed for "pdf". Gives back what was written.
-pub fn save(pages: &[(PathBuf, Page)], reading: Option<&Reading>, folder: &Path, name: &str, format: &str, work: &Path) -> Result<Vec<PathBuf>, String> {
+pub fn save(
+    pages: &[(PathBuf, Page)],
+    reading: Option<&Reading>,
+    folder: &Path,
+    name: &str,
+    format: &str,
+    work: &Path,
+) -> Result<Vec<PathBuf>, String> {
     if pages.is_empty() {
         return Err("There are no pages.".into());
     }
@@ -48,7 +55,8 @@ pub fn save(pages: &[(PathBuf, Page)], reading: Option<&Reading>, folder: &Path,
             for (n, (f, p)) in pages.iter().enumerate() {
                 let i = render(f, p, false)?;
                 let t = work.join(format!("out.{format}"));
-                if format == "jpg" { write_jpg(&i, p.dpi, 92, &t) } else { write_png(&i, p.dpi, p.black, &t) }.map_err(|e| format!("Page {} can't be written: {e}", n + 1))?;
+                if format == "jpg" { write_jpg(&i, p.dpi, 92, &t) } else { write_png(&i, p.dpi, p.black, &t) }
+                    .map_err(|e| format!("Page {} can't be written: {e}", n + 1))?;
                 let own = if pages.len() == 1 { name.clone() } else { format!("{name}, page {}", n + 1) };
                 done.push(place(&t, folder, &own, format)?);
             }

@@ -7,7 +7,7 @@ use crate::naming::{suggest, Day};
 use crate::ocr;
 use crate::pages::{import, Desk};
 use crate::run::{program, Stop};
-use crate::sane::{News, Feed, Job};
+use crate::sane::{Feed, Job, News};
 use crate::save::save;
 use std::path::Path;
 
@@ -55,7 +55,11 @@ fn scanner(d: &Path) -> Result<String, String> {
             }
             n.push(count);
         }
-        if n == [1, 10] { Ok(String::new()) } else { Err(format!("expected 1 and 10 pages, got {n:?}")) }
+        if n == [1, 10] {
+            Ok(String::new())
+        } else {
+            Err(format!("expected 1 and 10 pages, got {n:?}"))
+        }
     })();
     std::env::remove_var("SANE_CONFIG_DIR");
     r
