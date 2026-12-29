@@ -123,6 +123,7 @@ impl Printers {
             let row = adw::ExpanderRow::builder().title(glib::markup_escape_text(&p.title)).subtitle("Asking how it is\u{2026}").build();
             if p.default {
                 let l = text("Default", "good");
+                l.set_wrap(false);
                 l.set_valign(gtk::Align::Center);
                 row.add_suffix(&l);
             }
