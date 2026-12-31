@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Check for updates gives a real answer.** It asked `dnf`, which silently skips the signed Phosphor repository when an ordinary account runs it, and then said "the newest". It now asks the system's package service (PackageKit, the one behind GNOME Software and KDE Discover) first and dnf only where that isn't running, and it never calls a skipped repository "the newest". With an update waiting it opens Discover on KDE and GNOME Software elsewhere.
+
 ## 0.1.1 — 2026-12-29
 
 - A switch for the print service at the top of the Printers page. It shows whether printing is on now and after a restart. Installing Scan can bring the print service to a PC that had none, and it then isn't running until a restart or this switch
