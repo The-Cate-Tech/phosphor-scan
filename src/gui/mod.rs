@@ -7,6 +7,7 @@ mod dialogs;
 mod keep;
 mod printers;
 mod theme;
+mod update_check;
 mod window;
 
 use adw::prelude::*;
